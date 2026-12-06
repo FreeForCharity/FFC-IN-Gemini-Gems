@@ -9,10 +9,40 @@ on:
 permissions:
   contents: read
 jobs:
-  knowledge-in-sync:
+  test-and-build:
     name: Test and Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compare gem/knowledge with FFC-IN-Claude-Plugins
+      - name: Compare the skill's references with FFC-IN-Claude-Plugins
         run: scripts/sync-knowledge.sh --check
+      - name: Build the Gemini skill zip
+        run: scripts/build-zip.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: free-for-charity-helper
+          path: dist/free-for-charity-helper.zip
+
+  publish:
+    name: Publish latest zip
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: free-for-charity-helper
+      - name: Replace the zip on the "latest" release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh release view latest --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload latest free-for-charity-helper.zip --clobber --repo "$REPO"
+          else
+            gh release create latest free-for-charity-helper.zip --repo "$REPO" \
+              --title "Free For Charity Helper (Gemini skill)" \
+              --notes "Download free-for-charity-helper.zip, then in Gemini open Skills and upload it."
+          fi
