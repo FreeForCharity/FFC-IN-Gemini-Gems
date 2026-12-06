@@ -6,17 +6,17 @@ that work with [Free For Charity](https://freeforcharity.org). The Claude side l
 
 ## For charities
 
-Open the **Free For Charity Helper** Gem in Gemini (link coming soon on
-https://ffcadmin.org) and say what you need, for example:
+1. Download **[free-for-charity-helper.zip](https://github.com/FreeForCharity/FFC-IN-Gemini-Gems/releases/download/latest/free-for-charity-helper.zip)**.
+2. In Gemini (gemini.google.com), open **Skills**, choose to upload a skill, and pick
+   the zip.
+3. Start a chat and say what you need, for example "I want to apply to Free For
+   Charity. Where do I start?" or "Write a short news post about our food drive."
 
-- "I want to apply to Free For Charity. Where do I start?"
-- "Help me set up my GitHub account."
-- "Write a short news post about our food drive."
-
-It works with a free Google account. It coaches you through FFC's prerequisites,
-applying, and setting up your accounts, helps you write content, and drafts messages
-to FFC. **It can't change your website.** Editing your site is done with Claude Pro
-connected to GitHub; the Gem walks you through setting that up.
+The helper coaches you through FFC's prerequisites, applying, and setting up your
+accounts, helps you write content, and drafts messages to FFC. **It can't change your
+website.** Editing your site is done with Claude Pro connected to GitHub; the helper
+walks you through setting that up. Gemini skills need you to be 18 or older and signed
+in.
 
 Stuck? Text Clarke Moyer at 520-222-8104.
 
@@ -24,27 +24,25 @@ Stuck? Text Clarke Moyer at 520-222-8104.
 
 | Path | What it is |
 |---|---|
-| `gem/instructions.md` | The Gem's instructions, pasted into Gemini |
-| `gem/knowledge/` | The Gem's knowledge files, copied from the Claude pack |
-| `scripts/sync-knowledge.sh` | Refreshes `gem/knowledge/` from FFC-IN-Claude-Plugins |
+| `skills/free-for-charity-helper/SKILL.md` | The skill's instructions |
+| `skills/free-for-charity-helper/references/` | Reference files, copied from the Claude pack |
+| `scripts/sync-knowledge.sh` | Refreshes `references/` from FFC-IN-Claude-Plugins |
+| `scripts/build-zip.sh` | Builds the zip charities upload |
+
+CI checks the references against the Claude pack on every PR and weekly, builds the
+zip, and on each merge to `main` replaces the zip on the
+[`latest` release](https://github.com/FreeForCharity/FFC-IN-Gemini-Gems/releases/tag/latest).
 
 ## Sources of truth
 
-This repo restates FFC policy; it doesn't define it. `gem/knowledge/` is a copy of
+This repo restates FFC policy; it doesn't define it. `references/` is a copy of
 `plugins/ffc-site-owner/skills/ffc-getting-started/references/` in FFC-IN-Claude-Plugins,
 which follows FFC-IN-ffcadmin.org (`docs/application-prerequisites-inventory.md`,
 `src/data/setup-guides.ts`, the `/site-owner` pages). Fix content there first, then run
-`scripts/sync-knowledge.sh`. CI fails when the copy drifts.
+`scripts/sync-knowledge.sh`.
 
-## Publishing a change
+## History
 
-1. Change `gem/instructions.md` or sync `gem/knowledge/`, by PR.
-2. After merge, signed in to Gemini as the FFC Gemini account, open the Gem, paste the
-   new instructions, and replace the knowledge files.
-3. The Gem stays shared as "Anyone with the link", so the link never changes.
-
-## Volunteers using a coding agent
-
-The skills in FFC-IN-Claude-Plugins use the open `SKILL.md` format and can be used by
-coding agents that support Agent Skills. Gemini CLI for free accounts was replaced by
-Antigravity CLI in June 2026, so check that tool's docs for how to add skills.
+This started as a shared Gemini Gem. Google replaced Gems with skills in
+November 2026 (personal Gems read-only Nov 17, removed Dec 17), so it ships as a skill.
+The repo keeps its original name so links keep working.
